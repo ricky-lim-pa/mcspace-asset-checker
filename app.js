@@ -227,7 +227,11 @@
   }
 
   function usesBurstRows(pack) {
-    return pack === "pcu" || pack === "mcspace";
+    return selectedPack(pack) && Boolean(document.querySelector(`[data-scarcity-pack="${pack}"]`)?.checked);
+  }
+
+  function selectedPack(pack) {
+    return Boolean(document.querySelector(`[data-asset-pack="${pack}"]`)?.checked);
   }
 
   function sortByName(a, b) {
@@ -322,16 +326,16 @@
 
   function renderTracker() {
     if (!els.batchTracker) return;
-    const packFiles = state.files.filter((rec) => rec.match);
+    const packFiles = state.files.filter((rec) => rec.match && selectedPack(rec.match.pack));
     if (!state.files.length) {
       els.batchTracker.innerHTML = `<p class="preview-note">Drop a batch to see which scarcity bursts and sizes are present or missing.</p>`;
       return;
     }
-    if (!packFiles.length) {
-      els.batchTracker.innerHTML = `<p class="preview-note">No matched sizes yet.</p>`;
-      return;
-    }
     const groups = {};
+    const apps = [...new Set(state.files.map(recAppId))];
+    for (const pack of Object.keys(PACKS).filter(selectedPack)) {
+      for (const app of apps) groups[`${pack}::${app || "Unknown app"}`] = [];
+    }
     for (const rec of packFiles) {
       const key = trackerGroupKey(rec);
       if (!groups[key]) groups[key] = [];
@@ -344,6 +348,9 @@
         return renderTrackerTable(packId, app, files);
       })
       .join("");
+    if (!Object.keys(groups).length) {
+      els.batchTracker.innerHTML = '<p class="preview-note">Select at least one asset type above to check this delivery.</p>';
+    }
     els.batchTracker.querySelectorAll("[data-track-ver]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const ver = btn.getAttribute("data-track-ver") || "";
@@ -352,7 +359,7 @@
         group?.scrollIntoView({ behavior: "smooth", block: "start" });
         els.fileList.querySelectorAll(".file-row").forEach((row) => {
           const rec = state.files.find((f) => f.id === row.dataset.id);
-          const match = rec && versionToken(rec) === ver && (!size || rec.match?.key === size);
+          const match = rec && (usesBurstRows(recPackId(rec)) ? versionToken(rec) === ver : rec.match?.key === ver) && (!size || rec.match?.key === size);
           row.classList.toggle("track-hit", Boolean(match));
         });
       });
@@ -391,12 +398,11 @@
     return String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9]+/g, "");
   }
 
-  const BURST_PACKS = new Set(["pcu", "mcspace"]);
   let ocrWorker = null;
   let ocrScanId = 0;
 
   function needsBurstCheck(rec) {
-    return rec.readable && rec.url && BURST_PACKS.has(rec.match?.pack);
+    return rec.readable && rec.url && usesBurstRows(rec.match?.pack);
   }
 
   function normalizeOcr(text) {
@@ -483,8 +489,11 @@
     for (const rec of targets) {
       if (scanId !== ocrScanId) return;
       try {
-        rec.burst = await readBurst(rec);
+        const burst = await readBurst(rec);
+        if (scanId !== ocrScanId) return;
+        rec.burst = burst;
       } catch (_) {
+        if (scanId !== ocrScanId) return;
         rec.burst = { status: "error", key: "", label: "Burst text unread" };
       }
       done += 1;
@@ -704,7 +713,7 @@
 
   function packLines(pkg) {
     const lines = [];
-    const presentPacks = Object.keys(pkg.found);
+    const presentPacks = Object.keys(pkg.found).filter(selectedPack);
     const packsToShow = presentPacks.length ? presentPacks : [];
     for (const packId of packsToShow) {
       const spec = PACKS[packId];
@@ -1138,7 +1147,7 @@
     lines.push("");
     for (const pkg of pkgs) {
       lines.push(`Group: ${pkg.key}`);
-      const presentPacks = Object.keys(pkg.found);
+      const presentPacks = Object.keys(pkg.found).filter(selectedPack);
       for (const packId of presentPacks) {
         const spec = PACKS[packId];
         if (!spec) continue;
@@ -1295,6 +1304,18 @@
     });
   });
   els.downloadZip.addEventListener("click", () => downloadZip());
+
+  document.getElementById("asset-settings").addEventListener("change", () => {
+    for (const input of document.querySelectorAll("[data-scarcity-pack]")) {
+      input.disabled = !selectedPack(input.dataset.scarcityPack);
+    }
+    ocrScanId += 1;
+    for (const rec of state.files) {
+      rec.burst = { status: "skipped", key: "", label: "" };
+    }
+    render();
+    scanBursts();
+  });
 
   render();
 })();

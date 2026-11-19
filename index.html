@@ -25,6 +25,19 @@
   <main class="wrap">
     <section class="drop-section" aria-labelledby="upload-heading">
       <h2 id="upload-heading" class="visually-hidden">Upload</h2>
+      <fieldset id="asset-settings" class="asset-settings">
+        <legend>Assets in this delivery</legend>
+        <p>Select all asset types you are dropping. Enable app scarcity to check the four expiry variants for that type.</p>
+        <div class="asset-options">
+          <div><label><input type="checkbox" data-asset-pack="mcspace" checked> McSpace</label>
+            <label class="scarcity-option"><input type="checkbox" data-scarcity-pack="mcspace"> Check app scarcity</label></div>
+          <div><label><input type="checkbox" data-asset-pack="home_hero"> FG home hero</label>
+            <label class="scarcity-option"><input type="checkbox" data-scarcity-pack="home_hero" disabled> Check app scarcity</label></div>
+          <div><label><input type="checkbox" data-asset-pack="pcu"> PCU</label>
+            <label class="scarcity-option"><input type="checkbox" data-scarcity-pack="pcu" disabled> Check app scarcity</label></div>
+          <div><label><input type="checkbox" data-asset-pack="fc_promo_home_hero"> FC home hero</label></div>
+        </div>
+      </fieldset>
       <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop images or folders here">
         <strong>Drop images or folders here</strong>
         <span>JPG, PNG, WebP, and GIF. Folders are scanned. Packaging files such as .DS_Store are ignored.</span>
@@ -41,7 +54,7 @@
     <section id="check-section" class="tool-section" aria-labelledby="check-heading">
       <header class="tool-head">
         <h2 id="check-heading">Check Creative Assets</h2>
-        <p>Dimensions are read from the image pixels, not from the filename. The tool detects whether a drop is McSpace, FG home hero, PCU, or FC home hero, then checks that pack. Review files are grouped by scarcity burst: Expires soon, Expires tomorrow, Ends in two days, and Expires tonight. Burst text is read when present. FG home hero, PCU, and FC home hero files are size checks only. This tool does not approve copy or visuals.</p>
+        <p>Dimensions are read from the image pixels, not from the filename. Select the asset types above to check the delivery. Review files are grouped by scarcity burst: Expires soon, Expires tomorrow, Ends in two days, and Expires tonight. Burst text is read when app scarcity is enabled. FG home hero, PCU, and FC home hero files are size checks only. This tool does not approve copy or visuals.</p>
       </header>
       <section class="size-map" aria-labelledby="size-map-heading">
         <h3 id="size-map-heading">Size map</h3>
@@ -50,8 +63,8 @@
       </section>
       <div id="package-summary" class="package-summary"></div>
       <section class="batch-tracker" aria-labelledby="tracker-heading">
-        <h3 id="tracker-heading">Scarcity checker</h3>
-        <p class="preview-note">Full burst-by-size matrix. A check mark means that slot is present. An empty red cell means it is missing. Click a cell to jump to those files.</p>
+        <h3 id="tracker-heading">Delivery checker</h3>
+        <p class="preview-note">Selected asset sizes and optional scarcity variants. A check mark means that slot is present. An empty red cell means it is missing. Click a cell to jump to those files.</p>
         <div id="batch-tracker"></div>
       </section>
       <div class="check-layout">

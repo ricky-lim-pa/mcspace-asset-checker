@@ -391,6 +391,13 @@ input[type="checkbox"] { width: auto; }
   clip: rect(0 0 0 0);
 }
 
+.asset-settings { margin: 0 0 20px; padding: 18px; border: 1px solid var(--border, #d8d4c8); border-radius: 10px; }
+.asset-settings legend { font-weight: 700; }
+.asset-settings p { margin-top: 0; }
+.asset-options { display: flex; flex-wrap: wrap; gap: 20px 32px; }
+.asset-options label { display: block; }
+.scarcity-option { margin: 10px 0 0 22px; font-size: 0.9rem; }
+
 @media (max-width: 860px) {
   .check-layout, .naming-form, .map-row, .file-row {
     grid-template-columns: 1fr;
