@@ -1,7 +1,7 @@
 (() => {
   const ALL_SIZES = [
-    { w: 1020, h: 1520, key: "duo_1020x1520", pack: "mcspace", role: "extra", label: "1020×1520 DUO", renameToken: "PO_duo" },
-    { w: 2220, h: 1563, key: "duo_2220x1563", pack: "mcspace", role: "extra", label: "2220×1563 DUO", renameToken: "duo_inner" },
+    { w: 1020, h: 1520, key: "duo_1020x1520", pack: "mcspace", role: "extra", label: "duo_inner", renameToken: "duo_inner" },
+    { w: 2220, h: 1563, key: "duo_2220x1563", pack: "mcspace", role: "extra", label: "duo_inner_McPO", renameToken: "duo_inner_McPO" },
     { w: 1080, h: 624, key: "android_normal", pack: "mcspace", role: "required", label: "android_normal" },
     { w: 1242, h: 669, key: "iphone", pack: "mcspace", role: "required", label: "iphone" },
     { w: 1242, h: 810, key: "iphone_x", pack: "mcspace", role: "required", label: "iphone_x" },
@@ -17,6 +17,7 @@
     { w: 1440, h: 3200, key: "pcu_aspect", pack: "pcu", role: "required", label: "aspect" },
     { w: 1536, h: 2048, key: "pcu_ipad", pack: "pcu", role: "required", label: "ipad" },
     { w: 1856, h: 2200, key: "pcu_android_folded", pack: "pcu", role: "required", label: "android_folded" },
+    { w: 2670, h: 1878, key: "pcu_duo_inner", pack: "pcu", role: "required", label: "duo_inner" },
     { w: 1200, h: 394, key: "fc_promo_1200x394", pack: "fc_promo_home_hero", role: "required", label: "1200×394" },
     { w: 1200, h: 606, key: "fc_promo_1200x606", pack: "fc_promo_home_hero", role: "required", label: "1200×606" },
     { w: 2048, h: 518, key: "fc_promo_2048x518", pack: "fc_promo_home_hero", role: "required", label: "2048×518" },
