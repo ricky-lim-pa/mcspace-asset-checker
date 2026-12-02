@@ -125,6 +125,9 @@
     if (near) return near;
     const nearSwap = ALL_SIZES.find((s) => Math.abs(s.w - h) <= 2 && Math.abs(s.h - w) <= 2);
     if (nearSwap) return nearSwap;
+    const doubled = ALL_SIZES.find((s) =>
+      (s.w * 2 === w && s.h * 2 === h) || (s.w * 2 === h && s.h * 2 === w));
+    if (doubled) return { ...doubled, resolutionScale: 2 };
     return null;
   }
 
@@ -853,8 +856,11 @@
   function statusLabel(rec) {
     if (rec.status === "unreadable") return ["Unreadable", "status-bad"];
     if (!rec.match) return ["Unsupported size", "status-warn"];
-    const named = `${rec.match.label} ${rec.w}×${rec.h}`;
-    if (rec.duplicate) return ["Duplicate", "status-warn"];
+    const resolution = rec.match.resolutionScale === 2
+      ? ` · 2× resolution accepted (base ${rec.match.w}×${rec.match.h})`
+      : "";
+    const named = `${rec.match.label} ${rec.w}×${rec.h}${resolution}`;
+    if (rec.duplicate) return [`Duplicate${resolution}`, "status-warn"];
     if (rec.match.pack !== "mcspace" || rec.match.role === "extra") return [named, "status-info"];
     return [named, "status-ok"];
   }
@@ -1170,6 +1176,7 @@
         .filter(([k, v]) => k !== "notes" && v)
         .map(([k]) => k);
       lines.push(`- ${rec.name} | ${dim} | ${type} | ${plan.action} -> ${plan.name}`);
+      if (rec.match?.resolutionScale === 2) lines.push(`  2× resolution accepted (base ${rec.match.w}×${rec.match.h}).`);
       if (rec.burst && rec.burst.status !== "skipped") lines.push(`  Burst: ${rec.burst.label || rec.burst.status}`);
       if (plan.reason) lines.push(`  ${plan.reason}`);
       if (checks.length) lines.push(`  Manual flags: ${checks.join(", ")}`);
@@ -1179,7 +1186,7 @@
   }
 
   function mappingCsv(rows) {
-    const header = "original,new_name,action,reason,width,height,asset_type";
+    const header = "original,new_name,action,reason,width,height,asset_type,resolution_scale";
     const body = rows.map(({ rec, plan }) => {
       const cells = [
         rec.name,
@@ -1189,6 +1196,7 @@
         rec.w ?? "",
         rec.h ?? "",
         rec.match ? rec.match.key : "",
+        rec.match ? rec.match.resolutionScale || 1 : "",
       ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
       return cells.join(",");
     });
